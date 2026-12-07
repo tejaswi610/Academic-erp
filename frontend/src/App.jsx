@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -8,6 +7,8 @@ import {
   createCourse,
   updateCourse,
   deleteCourse,
+  getCourseDependents,
+  extractError,
   logout
 } from "./api";
 
@@ -80,7 +81,7 @@ function App() {
         } else {
           setError(
               `Backend error: ${
-                  err.response?.data?.message ||
+                  extractError(err) ||
                   err.message ||
                   "Unknown error"
               }`
@@ -158,6 +159,7 @@ function App() {
       const courseData = {
         ...formData,
         year: Number(formData.year),
+        term: Number(formData.term),
         credits: Number(formData.credits),
         capacity: Number(formData.capacity)
       };
@@ -180,7 +182,7 @@ function App() {
       console.error("Course save failed:", err);
 
       setError(
-          err.response?.data?.message ||
+          extractError(err) ||
           (
               isCreating
                   ? "Unable to create course. Please check the entered values."
@@ -194,8 +196,23 @@ function App() {
 
   // Delete a course
   async function handleDelete(course) {
+    // Find courses that list this course as a prerequisite, so the admin
+    // can see what the delete will cascade to.
+    let dependents = [];
+    try {
+      dependents = await getCourseDependents(course.id);
+    } catch (err) {
+      console.error("Could not load dependent courses:", err);
+    }
+
+    const warning = dependents.length > 0
+        ? `\n\nThis course is a prerequisite of: ${dependents.join(", ")}.` +
+        `\nIt will be removed from their prerequisite lists.`
+        : "";
+
     const confirmed = window.confirm(
-        `Are you sure you want to delete ${course.name} (${course.courseCode})?`
+        `Are you sure you want to delete ${course.name} (${course.courseCode})?` +
+        warning
     );
 
     if (!confirmed) return;
@@ -222,7 +239,7 @@ function App() {
       console.error("Course deletion failed:", err);
 
       setError(
-          err.response?.data?.message ||
+          extractError(err) ||
           "Unable to delete course."
       );
     }

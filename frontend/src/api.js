@@ -76,6 +76,16 @@ export async function createCourse(courseData) {
     const response = await api.post("/api/courses", courseData);
     return response.data;
 }
+export async function getCourseDependents(courseId) {
+    const response = await api.get(`/api/courses/${courseId}/dependents`);
+    return response.data;
+}
 
+export function extractError(err) {
+    const data = err?.response?.data;
+    if (!data) return null;
+    if (typeof data === "string") return data;
+    return data.error || data.message || null;
+}
 
 export default api;

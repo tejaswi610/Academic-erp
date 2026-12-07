@@ -99,4 +99,8 @@ public class CourseController {
                 courseService.getPrerequisites(courseId)
         );
     }
+    @GetMapping("/{courseId}/dependents")
+    public ResponseEntity<List<String>> getDependents(@PathVariable Long courseId) {
+        return ResponseEntity.ok(courseService.getDependentCourseCodes(courseId));
+    }
 }

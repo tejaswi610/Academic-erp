@@ -189,9 +189,12 @@ public class CourseService {
                 .filter(Course::isActive)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Course not found: " + courseId));
-
+        if (request.prerequisiteIds().contains(null)) {
+            throw new IllegalArgumentException("Prerequisite ids must not contain null values");
+        }
         List<Long> prerequisiteIds = request.prerequisiteIds()
                 .stream()
+
                 .distinct()
                 .toList();
 
@@ -273,5 +276,21 @@ public class CourseService {
         }
 
         return false;
+    }
+    @Transactional(readOnly = true)
+    public List<String> getDependentCourseCodes(Long courseId) {
+        courseRepository.findById(courseId)
+                .filter(Course::isActive)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found: " + courseId));
+        return prerequisiteRepository.findByPrerequisite_Id(courseId).stream()
+                .map(CoursePrerequisite::getCourse)
+                .filter(Course::isActive)
+                .map(Course::getCourseCode)
+                .sorted()
+                .toList();
+    }
+
+    private String normaliseCode(String code) {
+        return code.trim().toUpperCase(Locale.ROOT);
     }
 }

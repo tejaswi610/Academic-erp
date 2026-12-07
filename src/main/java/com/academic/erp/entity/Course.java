@@ -16,15 +16,16 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 20)
     private String courseCode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String name;
-
+    @Column(length = 1000)
     private String description;
     private Integer year;
     private Integer term;
+    @Column(length = 100)
     private String faculty;
     private Integer credits;
     private Integer capacity;

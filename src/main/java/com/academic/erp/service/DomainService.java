@@ -4,6 +4,7 @@ import com.academic.erp.dto.DomainRequest;
 import com.academic.erp.entity.Course;
 import com.academic.erp.entity.CourseDomain;
 import com.academic.erp.entity.Domain;
+import com.academic.erp.exception.DuplicateResourceException;
 import com.academic.erp.exception.ResourceNotFoundException;
 import com.academic.erp.repository.CourseDomainRepository;
 import com.academic.erp.repository.CourseRepository;
@@ -23,9 +24,14 @@ public class DomainService {
     private final CourseDomainRepository relationRepository;
     private final CourseRepository courseRepository;
 
+    @Transactional
     public Domain create(DomainRequest request) {
+        String name = request.name().trim();
+        if (domainRepository.existsByNameIgnoreCase(name)) {
+            throw new DuplicateResourceException("Domain already exists: " + name);
+        }
         Domain domain = new Domain();
-        domain.setName(request.name());
+        domain.setName(name);
         domain.setDescription(request.description());
 
         return domainRepository.save(domain);

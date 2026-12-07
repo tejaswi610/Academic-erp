@@ -26,6 +26,7 @@ public record CourseRequest(
         Integer term,
 
         @NotBlank(message = "Faculty is required")
+        @Size(max = 100, message = "Faculty cannot exceed 100 characters")
         String faculty,
 
         @NotNull(message = "Credits are required")
